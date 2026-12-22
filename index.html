@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2026-12-22-5">
+<meta name="app-version" content="2026-12-22-6">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -61,6 +61,15 @@ body.phone-mode .pcgrid{grid-template-columns:1fr;max-width:560px;margin:auto}
 body.phone-mode .phone{display:none}body.phone-mode .day{min-height:64px}body.phone-mode .chip{font-size:11px}
 @media(max-width:1100px){.pcgrid{grid-template-columns:280px 1fr}.phonewrap{grid-column:1/-1}.phone{position:static}}
 @media(max-width:720px){.pcgrid{grid-template-columns:1fr}.phone{display:none}.day{min-height:60px;padding:4px}.chip{font-size:10.5px}h1{font-size:22px}main{padding:8px}}
+.day,.theme,.preview-item{position:relative}
+.vbadge{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:#16a34a;color:#fff;font-size:21px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 3px 8px rgba(22,163,74,.5);pointer-events:none;border:2px solid #fff}
+.preview-item .vbadge{display:none}
+.preview-item.checked{border-color:#16a34a;box-shadow:0 0 0 2px #bbf7d0}
+.preview-item.checked .vbadge{display:flex}
+button.on{position:relative}
+button.on::after{content:"✓";position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:#16a34a;color:#fff;font-size:18px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 3px 8px rgba(22,163,74,.5);border:2px solid #fff;pointer-events:none}
+.theme.on::after{top:4px;right:4px;width:36px;height:36px;font-size:23px}
+.day.sel{border-color:#16a34a!important}
 </style>
 </head>
 <body>
@@ -216,6 +225,7 @@ var first=new Date(y,m-1,1),start=new Date(y,m-1,1-first.getDay()),h="";
 ["일","월","화","수","목","금","토"].forEach(function(w,i){h+='<div class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+w+"</div>"});
 for(var i=0;i<42;i++){var d=new Date(start);d.setDate(start.getDate()+i);var ds=dstr(d),evs=evOn(ds);
 h+='<button class="day '+(d.getMonth()!==m-1?"dim":"")+(ds===todayStr()?" today":"")+(ds===U.sel?" sel":"")+'" data-day="'+ds+'">'
++(ds===U.sel?'<span class="vbadge">✓</span>':"")
 +'<span class="dnum '+(d.getDay()===0?"sun":d.getDay()===6?"sat":"")+'">'+d.getDate()+"</span>"
 +evs.slice(0,3).map(function(e){return '<span class="chip '+(e.done?"done":"")+'" data-hover="'+e.id+'">'+(e.start?e.start+" ":"")+esc(e.title)+"</span>"}).join("")
 +(evs.length>3?'<span class="chip">+'+(evs.length-3)+"개 더</span>":"")+"</button>"}
@@ -363,7 +373,7 @@ var lastDate=null,html="<div style='background:#ecfdf5;border:2px solid #6ee7b7;
 all.forEach(function(it,i){var dup=it.date&&isDup(it);
 if(it.date&&it.date!==lastDate){lastDate=it.date;html+="<h4 style='margin:14px 0 6px'>📌 "+fmtDate(it.date)+"</h4>"}
 if(!it.date&&lastDate!=="unknown"){lastDate="unknown";html+="<h4 style='margin:14px 0 6px'>⚠️ 날짜 확인 필요</h4>"}
-html+="<div class='preview-item'><div class='row'><input type='checkbox' class='imp-check' "+(it.date&&!dup?"checked":"")+">"
+html+="<div class='preview-item"+(it.date&&!dup?" checked":"")+"'><span class='vbadge'>✓</span><div class='row'><input type='checkbox' class='imp-check' "+(it.date&&!dup?"checked":"")+">"
 +"<input class='imp-title' value='"+esc(it.title)+"'></div>"
 +"<div class='row' style='margin-top:8px'><input type='date' class='imp-date' value='"+it.date+"'>"
 +"<input type='time' class='imp-start' value='"+it.start+"'><input type='time' class='imp-end' value='"+it.end+"'></div>"
@@ -371,6 +381,7 @@ html+="<div class='preview-item'><div class='row'><input type='checkbox' class='
 +(dup?"<div class='small'>이미 있는 일정과 겹쳐서 기본 제외했어요</div>":"")+"</div>"});
 html+="<div class='btns'><button class='primary' id='imp-apply'>💾 이대로 저장하기</button></div>";
 box.innerHTML=html;
+box.querySelectorAll(".imp-check").forEach(function(cb){cb.onchange=function(){cb.closest(".preview-item").classList.toggle("checked",cb.checked)}});
 setTimeout(function(){box.scrollIntoView({behavior:"smooth",block:"start"})},50);
 document.getElementById("imp-apply").onclick=function(){var added=0;
 box.querySelectorAll(".preview-item").forEach(function(el){if(!el.querySelector(".imp-check").checked)return;
