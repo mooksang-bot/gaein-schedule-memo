@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2026-12-22-10">
+<meta name="app-version" content="2026-12-22-11">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -70,6 +70,21 @@ body.phone-mode .annual-boxes{grid-template-columns:repeat(3,1fr);gap:8px}body.p
 .annual-actions{display:flex;gap:8px;flex:0 0 auto}
 @media(max-width:720px){.annual-item{flex-direction:column;align-items:stretch;padding:12px}.annual-when{flex:none;width:100%;padding-right:42px}.annual-title{flex:none;width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.45}.annual-actions{width:100%;margin-top:4px}.annual-actions button{flex:1}}
 body.phone-mode .annual-item{flex-direction:column;align-items:stretch;padding:12px}body.phone-mode .annual-when{flex:none;width:100%;padding-right:42px}body.phone-mode .annual-title{flex:none;width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.45}body.phone-mode .annual-actions{width:100%;margin-top:4px}body.phone-mode .annual-actions button{flex:1}
+.day-count{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 7px;margin-top:8px;border-radius:99px;background:#7c3aed;color:#fff;font-size:16px;font-weight:900;line-height:1}
+.day .dnum{display:block}
+#hovercard{max-width:min(340px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto}
+.hover-event{padding:9px 0;border-top:1.5px solid #ede9fe}.hover-event:first-of-type{border-top:0}
+.hover-event .btns{margin-top:8px}.hover-event .btns button{flex:1;padding:7px 10px}
+.month-item{position:relative;flex-direction:column;align-items:stretch;gap:6px;padding:12px;cursor:pointer}
+.month-item:hover,.month-item:focus{border-color:#f59e0b;outline:3px solid #fde68a}
+.month-item.sel{border-color:#16a34a;background:#f0fdf4;box-shadow:0 0 0 2px #bbf7d0}
+.month-when{font-weight:800;color:#6d28d9;line-height:1.35;padding-right:42px}
+.month-title{font-weight:800;line-height:1.45;overflow-wrap:anywhere;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.month-memo{line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.month-actions{display:flex;gap:8px;align-items:center;width:100%;margin-top:2px}
+.month-actions button{flex:1}
+.month-done{display:flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
+.month-done input{width:24px;height:24px}
 [hidden]{display:none!important}.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
 .gatebox{width:min(440px,100%);background:#fff;border-radius:26px;padding:22px;border:3px solid #fde68a;box-shadow:0 20px 50px rgba(124,58,237,.2);text-align:center}
 .gatebox input{text-align:center;font-size:28px;letter-spacing:8px;margin:14px 0}
@@ -243,16 +258,22 @@ document.getElementById("month-label").textContent=y+"년 "+m+"월";
 var first=new Date(y,m-1,1),start=new Date(y,m-1,1-first.getDay()),h="";
 ["일","월","화","수","목","금","토"].forEach(function(w,i){h+='<div class="dow '+(i===0?"sun":i===6?"sat":"")+'">'+w+"</div>"});
 for(var i=0;i<42;i++){var d=new Date(start);d.setDate(start.getDate()+i);var ds=dstr(d),evs=evOn(ds);
-h+='<button class="day '+(d.getMonth()!==m-1?"dim":"")+(ds===todayStr()?" today":"")+(ds===U.sel?" sel":"")+'" data-day="'+ds+'">'
+h+='<button class="day '+(d.getMonth()!==m-1?"dim":"")+(ds===todayStr()?" today":"")+(ds===U.sel?" sel":"")+'" data-day="'+ds+'" data-day-hover="'+ds+'" aria-label="'+fmtDate(ds)+(evs.length?" 일정 "+evs.length+"개":"")+'">'
 +(ds===U.sel?'<span class="vbadge">✓</span>':"")
 +'<span class="dnum '+(d.getDay()===0?"sun":d.getDay()===6?"sat":"")+'">'+d.getDate()+"</span>"
-+evs.slice(0,3).map(function(e){return '<span class="chip '+(e.done?"done":"")+'" data-hover="'+e.id+'">'+(e.start?e.start+" ":"")+esc(e.title)+"</span>"}).join("")
-+(evs.length>3?'<span class="chip">+'+(evs.length-3)+"개 더</span>":"")+"</button>"}
++(evs.length?'<span class="day-count" aria-hidden="true">'+evs.length+"</span>":"")+"</button>"}
 document.getElementById("cal").innerHTML=h;
-document.querySelectorAll("[data-day]").forEach(function(el){el.onclick=function(ev){if(ev.target.closest("[data-hover]"))return;U.sel=el.dataset.day;render();openEvent(null,U.sel)}})}
+document.querySelectorAll("[data-day]").forEach(function(el){el.onclick=function(){U.sel=el.dataset.day;render();openEvent(null,U.sel)}})}
+function monthEventItem(e){var selected=U.yearSel===e.id;
+return '<div class="item month-item'+(selected?" sel":"")+'" data-hover="'+e.id+'" data-annual-select="'+e.id+'" tabindex="0" role="button" aria-pressed="'+selected+'" aria-label="'+esc(fmtDate(e.date)+" "+e.title)+'">'
++(selected?'<span class="vbadge">✓</span>':"")
++'<div class="month-when">'+fmtDate(e.date)+' <span class="small">'+(e.start?e.start+(e.end?"~"+e.end:""):"시간 없음")+'</span></div>'
++'<div class="month-title '+(e.done?"done-t":"")+'">'+esc(e.title)+(e.done?' <span class="small">✅ 완료</span>':"")+'</div>'
++(e.memo?'<div class="small month-memo">'+esc(e.memo)+'</div>':"")
++'<div class="month-actions"><label class="month-done"><input type="checkbox" data-done="'+e.id+'" '+(e.done?"checked":"")+' aria-label="완료 체크">완료</label><button data-edit="'+e.id+'">수정</button><button class="danger" data-del="'+e.id+'">삭제</button></div></div>'}
 function renderMonth(){var list=sortedEvents(S.events.filter(function(e){return e.date.slice(0,7)===U.month}));
 document.getElementById("view-month").innerHTML="<h3>"+U.month.slice(0,4)+"년 "+(+U.month.slice(5,7))+"월 일정 "+list.length+"개</h3>"
-+(list.length?list.map(function(e){return eventItem(e)}).join(""):'<p class="small">이 달 일정이 없어요.</p>')}
++(list.length?list.map(monthEventItem).join(""):'<p class="small">이 달 일정이 없어요.</p>')}
 function annualEventItem(e){var selected=U.yearSel===e.id;
 return '<div class="item annual-item'+(selected?" sel":"")+'" data-hover="'+e.id+'" data-annual-select="'+e.id+'" tabindex="0" role="button" aria-pressed="'+selected+'" aria-label="'+esc(fmtDate(e.date)+" "+e.title)+'">'
 +(selected?'<span class="vbadge">✓</span>':"")
@@ -289,6 +310,11 @@ document.querySelectorAll("[data-del]").forEach(function(el){el.onclick=function
 document.querySelectorAll("[data-mdone]").forEach(function(el){el.onchange=function(){var m=S.memos.find(function(x){return x.id==el.dataset.mdone});if(m){m.done=el.checked;render();save()}}});
 document.querySelectorAll("[data-medit]").forEach(function(el){el.onclick=function(){var m=S.memos.find(function(x){return x.id==el.dataset.medit});if(!m)return;var v=prompt("메모 수정",m.text);if(v!=null&&v.trim()){m.text=v.trim();render();save("메모를 고쳤어요.")}}});
 document.querySelectorAll("[data-mdel]").forEach(function(el){el.onclick=function(){if(confirm("이 메모를 정말 삭제할까요?")){S.memos=S.memos.filter(function(x){return x.id!=el.dataset.mdel});render();save("메모를 삭제했어요.")}}});
+document.querySelectorAll("[data-day-hover]").forEach(function(el){
+el.addEventListener("mouseenter",function(){showDayHover(el.dataset.dayHover,el)});
+el.addEventListener("mouseleave",scheduleHideHover);
+el.addEventListener("focus",function(){showDayHover(el.dataset.dayHover,el)});
+el.addEventListener("blur",scheduleHideHover)});
 document.querySelectorAll("[data-hover]").forEach(function(el){
 el.addEventListener("mouseenter",function(){showHover(+el.dataset.hover,el)});
 el.addEventListener("mouseleave",scheduleHideHover);
@@ -307,6 +333,21 @@ card.style.left=Math.max(8,x)+"px";card.style.top=Math.max(8,y)+"px";
 card.onmouseenter=function(){clearTimeout(hideTimer)};card.onmouseleave=scheduleHideHover;
 document.getElementById("hc-edit").onclick=function(){card.style.display="none";openEvent(id)};
 document.getElementById("hc-del").onclick=function(){card.style.display="none";delEvent(id)}}
+function showDayHover(date,anchor){var evs=evOn(date);var card=document.getElementById("hovercard");
+if(!evs.length){card.style.display="none";return}
+clearTimeout(hideTimer);
+card.innerHTML="<h3 style='margin:0 0 4px'>📌 "+fmtDate(date)+" · "+evs.length+"개</h3>"
++evs.map(function(e){return "<div class='hover-event'><div style='font-weight:800'>"+esc(e.title)+"</div><div class='small'>"
++(e.start?e.start+(e.end?" ~ "+e.end:""):"시간 없음")+" · "+(e.done?"✅ 완료":"⏳ 진행 전")
++(e.memo?"<br>"+esc(e.memo):"")+"</div><div class='btns'><button data-hc-edit='"+e.id+"'>수정</button><button class='danger' data-hc-del='"+e.id+"'>삭제</button></div></div>"}).join("");
+card.style.display="block";
+var r=anchor.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;
+var x=r.right+10;if(x+w>window.innerWidth-8)x=r.left-w-10;if(x<8)x=Math.min(8,window.innerWidth-w-8);
+var y=Math.min(r.top,window.innerHeight-h-8);
+card.style.left=Math.max(8,x)+"px";card.style.top=Math.max(8,y)+"px";
+card.onmouseenter=function(){clearTimeout(hideTimer)};card.onmouseleave=scheduleHideHover;
+card.querySelectorAll("[data-hc-edit]").forEach(function(b){b.onclick=function(){card.style.display="none";openEvent(+b.dataset.hcEdit)}});
+card.querySelectorAll("[data-hc-del]").forEach(function(b){b.onclick=function(){card.style.display="none";delEvent(+b.dataset.hcDel)}})}
 function delEvent(id){var e=S.events.find(function(x){return x.id===id});if(!e)return;
 if(confirm("'"+e.title+"' 일정을 정말 삭제할까요?")){S.events=S.events.filter(function(x){return x.id!==id});render();save("일정을 삭제했어요.")}}
 function modal(html){document.getElementById("modal-root").innerHTML='<div class="modalbg" id="mbg"><div class="modal">'+html+"</div></div>";
