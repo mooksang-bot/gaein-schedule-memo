@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2026-12-22-11">
+<meta name="app-version" content="2026-12-22-12">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -104,6 +104,25 @@ button.on{position:relative}
 button.on::after{content:"✓";position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:#16a34a;color:#fff;font-size:18px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 3px 8px rgba(22,163,74,.5);border:2px solid #fff;pointer-events:none}
 .theme.on::after{top:4px;right:4px;width:36px;height:36px;font-size:23px}
 .day.sel{border-color:#16a34a!important}
+
+/* 테마 배경: 달력·월별·연간 화면 전체에 선택한 테마 그림과 색감 적용 */
+:root{--theme-accent:#7c3aed;--theme-accent2:#ec4899;--theme-soft:rgba(237,233,254,.85)}
+body{background-size:cover;background-position:center;background-attachment:fixed;transition:background-image .4s}
+header{background:rgba(255,255,255,.82)}
+.card{background:rgba(255,255,255,.86);border-color:var(--theme-accent);backdrop-filter:blur(6px)}
+.day{background:rgba(255,255,255,.88)}
+.day.today{background:var(--theme-soft)}
+.dow{color:var(--theme-accent)}
+.day-count{background:var(--theme-accent)}
+.item,.annual-box,.annual-empty,.preview-item{background:rgba(255,255,255,.9)}
+.annual-box{border-color:var(--theme-soft)}
+.annual-box-month,.annual-when,.month-when{color:var(--theme-accent)}
+.annual-month{background:var(--theme-soft);border-left-color:var(--theme-accent)}
+button.on{background:var(--theme-accent)}
+.chip{background:var(--theme-soft)}
+.screen{background-size:cover;background-position:center}
+.gatebox{background:rgba(255,255,255,.92)}
+.modal{background:rgba(255,255,255,.97)}
 </style>
 </head>
 <body>
@@ -215,6 +234,8 @@ function todayStr(){return dstr(new Date())}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmtDate(s){var d=new Date(s+"T00:00:00"),w=["일","월","화","수","목","금","토"];return d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+w[d.getDay()]+")"}
 function theme(){return THEMES.find(function(t){return t.id===S.theme})||THEMES[11]}
+var THEME_COLORS={gen1:["#d97706","#f59e0b","rgba(254,243,199,.88)"],gen2:["#15803d","#65a30d","rgba(220,252,231,.88)"],gen3:["#4338ca","#7c3aed","rgba(224,231,255,.88)"],gen4:["#db2777","#f97316","rgba(252,231,243,.88)"],bib1:["#0369a1","#0891b2","rgba(224,242,254,.88)"],bib2:["#0e7490","#2563eb","rgba(207,250,254,.88)"],bib3:["#65a30d","#d97706","rgba(236,252,203,.88)"],bib4:["#b45309","#7c3aed","rgba(254,243,199,.88)"],hero1:["#b91c1c","#f59e0b","rgba(254,226,226,.88)"],hero2:["#2563eb","#dc2626","rgba(219,234,254,.88)"],hero3:["#dc2626","#2563eb","rgba(254,226,226,.88)"],hero4:["#b45309","#dc2626","rgba(254,243,199,.88)"]};
+function applyTheme(t){var c=THEME_COLORS[t.id]||THEME_COLORS.hero4;var r=document.documentElement.style;r.setProperty("--theme-accent",c[0]);r.setProperty("--theme-accent2",c[1]);r.setProperty("--theme-soft",c[2]);document.body.style.backgroundImage="linear-gradient(rgba(255,251,245,.72),rgba(255,251,245,.82)),url("+t.img+")";var sc=document.querySelector(".screen");if(sc)sc.style.backgroundImage="linear-gradient(rgba(255,251,245,.78),rgba(255,251,245,.88)),url("+t.img+")";var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=c[0]}
 function ensure(){if(!Array.isArray(S.events))S.events=[];if(!Array.isArray(S.memos))S.memos=[];if(!S.theme)S.theme="hero4";if(!S.deviceMode)S.deviceMode="pc"}
 function sortedEvents(list){return list.slice().sort(function(a,b){return (a.date+(a.start||"99:99")).localeCompare(b.date+(b.start||"99:99"))})}
 function evOn(date){return sortedEvents(S.events.filter(function(e){return e.date===date}))}
@@ -242,7 +263,7 @@ function eventItem(e,compact){return '<div class="item" data-hover="'+e.id+'"><i
 +'<div class="annual-actions"><button data-edit="'+e.id+'">수정</button><button class="danger" data-del="'+e.id+'">삭제</button></div></div>'}
 function memoItem(m){return '<div class="item"><input type="checkbox" data-mdone="'+m.id+'" '+(m.done?"checked":"")+' style="width:26px;height:26px;flex:0 0 auto">'
 +'<div class="grow '+(m.done?"done-t":"")+'">'+esc(m.text)+'</div><button data-medit="'+m.id+'">수정</button><button class="danger" data-mdel="'+m.id+'">삭제</button></div>'}
-function render(){ensure();var t=theme();
+function render(){ensure();var t=theme();applyTheme(t);
 document.getElementById("hero").src=t.img;document.getElementById("ph-hero").src=t.img;
 document.getElementById("theme-name").textContent=t.group+" · "+t.name;
 document.getElementById("today-label").textContent="오늘은 "+fmtDate(todayStr())+"이에요.";
@@ -508,7 +529,7 @@ function addMemo(){var v=document.getElementById("memo-input").value.trim();if(!
 S.memos.unshift({id:Date.now(),text:v,done:false});document.getElementById("memo-input").value="";render();save("메모를 저장했어요.")}
 window.addEventListener("resize",function(){document.body.classList.toggle("phone-mode",S.deviceMode==="phone"||window.innerWidth<=720)});
 /* ---------- 비밀번호 입장 ---------- */
-document.getElementById("gate-img").src=THEMES[11].img;
+applyTheme(theme());document.getElementById("gate-img").src=THEMES[11].img;
 function enter(){document.getElementById("gate").hidden=true;document.getElementById("app").hidden=false;ensure();render();loadRemote(false)}
 function tryGate(){var pw=document.getElementById("gate-pw").value.trim();
 if(pw===ENTER_PASSWORD){try{localStorage.setItem("gaein-schedule-entered","1")}catch(e){}enter()}
