@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2026-12-22-7">
+<meta name="app-version" content="2026-12-22-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -50,7 +50,15 @@ main{max-width:1500px;margin:auto;padding:14px}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .theme{padding:6px;background:#fff;border:3px solid #ede9fe;text-align:center}.theme.on{border-color:#ec4899;background:#fdf2f8}
 .theme img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
-.annual{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.annual-list{display:block}
+.annual-month{margin:18px 0 8px;padding:10px 12px;background:#f5f3ff;border-left:6px solid #7c3aed;border-radius:12px;font-size:20px}
+.annual-empty{margin:6px 0 12px;padding:10px 12px;color:#6b7280;background:#fff;border:1.5px dashed #ddd6fe;border-radius:14px}
+.annual-item{position:relative;cursor:pointer;align-items:center;padding-right:54px}
+.annual-item:hover,.annual-item:focus{border-color:#f59e0b;outline:3px solid #fde68a}
+.annual-item.sel{border-color:#16a34a;background:#f0fdf4;box-shadow:0 0 0 2px #bbf7d0}
+.annual-when{flex:0 0 205px;font-weight:800;color:#6d28d9;line-height:1.35}
+.annual-title{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}
+@media(max-width:720px){.annual-item{flex-wrap:wrap}.annual-when{flex-basis:150px}.annual-title{flex-basis:calc(100% - 165px)}}
 [hidden]{display:none!important}.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
 .gatebox{width:min(440px,100%);background:#fff;border-radius:26px;padding:22px;border:3px solid #fde68a;box-shadow:0 20px 50px rgba(124,58,237,.2);text-align:center}
 .gatebox input{text-align:center;font-size:28px;letter-spacing:8px;margin:14px 0}
@@ -174,7 +182,7 @@ var THEMES=[{"id": "gen1", "group": "일반", "name": "천사 비서 사무실",
 var SEED={version:1,theme:"hero4",deviceMode:"pc",events:[],memos:[],updatedAt:""};
 var S=JSON.parse(JSON.stringify(SEED));
 try{var local=JSON.parse(localStorage.getItem("gaein-schedule-state")||"null");if(local&&Array.isArray(local.events))S=local}catch(e){}
-var U={month:todayStr().slice(0,7),sel:todayStr(),view:"cal"};
+var U={month:todayStr().slice(0,7),sel:todayStr(),view:"cal",yearSel:null};
 function pad(n){return String(n).padStart(2,"0")}
 function dstr(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function todayStr(){return dstr(new Date())}
@@ -234,10 +242,17 @@ document.querySelectorAll("[data-day]").forEach(function(el){el.onclick=function
 function renderMonth(){var list=sortedEvents(S.events.filter(function(e){return e.date.slice(0,7)===U.month}));
 document.getElementById("view-month").innerHTML="<h3>"+U.month.slice(0,4)+"년 "+(+U.month.slice(5,7))+"월 일정 "+list.length+"개</h3>"
 +(list.length?list.map(function(e){return eventItem(e)}).join(""):'<p class="small">이 달 일정이 없어요.</p>')}
-function renderYear(){var y=U.month.slice(0,4),h="<h3>"+y+"년 연간 일정</h3><div class='annual'>";
+function annualEventItem(e){var selected=U.yearSel===e.id;
+return '<div class="item annual-item'+(selected?" sel":"")+'" data-hover="'+e.id+'" data-annual-select="'+e.id+'" tabindex="0" role="button" aria-pressed="'+selected+'" aria-label="'+esc(fmtDate(e.date)+" "+e.title)+'">'
++(selected?'<span class="vbadge">✓</span>':"")
++'<div class="annual-when">'+fmtDate(e.date)+'<div class="small">'+(e.start?e.start+(e.end?"~"+e.end:""):"시간 없음")+'</div></div>'
++'<div class="annual-title '+(e.done?"done-t":"")+'">'+esc(e.title)+(e.done?' <span class="small">✅ 완료</span>':"")+'</div>'
++'<button data-edit="'+e.id+'">수정</button><button class="danger" data-del="'+e.id+'">삭제</button></div>'}
+function renderYear(){var y=U.month.slice(0,4),h="<h3>"+y+"년 연간 일정</h3>"
++"<p class='small'>날짜순 목록이에요. 일정에 마우스를 올리면 내용이 보이고, 클릭하면 녹색 V로 선택돼요.</p><div class='annual-list'>";
 for(var m=1;m<=12;m++){var key=y+"-"+pad(m),list=sortedEvents(S.events.filter(function(e){return e.date.slice(0,7)===key}));
-h+='<div class="card" style="margin:0"><h3>'+m+"월 ("+list.length+'개)</h3>'
-+(list.length?list.map(function(e){return eventItem(e,true)}).join(""):'<p class="small">일정 없음</p>')+"</div>"}
+h+='<h3 class="annual-month">'+m+"월 ("+list.length+'개)</h3>'
++(list.length?list.map(annualEventItem).join(""):'<p class="annual-empty">일정 없음</p>')}
 document.getElementById("view-year").innerHTML=h+"</div>"}
 function renderPhone(){document.getElementById("ph-time").textContent=nowTime();
 document.getElementById("ph-date").textContent="오늘 · "+fmtDate(todayStr());
@@ -246,6 +261,10 @@ var up=sortedEvents(S.events.filter(function(e){return e.date>todayStr()&&!e.don
 document.getElementById("ph-upcoming").innerHTML=up.length?up.map(function(e){return eventItem(e,true)}).join(""):'<p class="small">다가오는 일정이 없어요.</p>';
 document.getElementById("ph-memos").innerHTML=S.memos.length?S.memos.slice(0,6).map(memoItem).join(""):'<p class="small">메모가 없어요.</p>'}
 function bindItems(){
+document.querySelectorAll("[data-annual-select]").forEach(function(el){
+function choose(){var e=S.events.find(function(x){return x.id==el.dataset.annualSelect});U.yearSel=+el.dataset.annualSelect;if(e)U.sel=e.date;render()}
+el.onclick=function(ev){if(ev.target.closest("button,input"))return;choose()};
+el.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();choose()}}});
 document.querySelectorAll("[data-done]").forEach(function(el){el.onchange=function(){var e=S.events.find(function(x){return x.id==el.dataset.done});if(e){e.done=el.checked;render();save(e.done?"완료했어요.":"완료를 풀었어요.")}}});
 document.querySelectorAll("[data-edit]").forEach(function(el){el.onclick=function(ev){ev.stopPropagation();openEvent(+el.dataset.edit)}});
 document.querySelectorAll("[data-del]").forEach(function(el){el.onclick=function(ev){ev.stopPropagation();delEvent(+el.dataset.del)}});
