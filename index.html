@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2026-12-22-6">
+<meta name="app-version" content="2026-12-22-7">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -199,7 +199,7 @@ storeFetch({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.s
 function loadRemote(fromBtn){setSync("최신 내용을 불러오는 중…");
 return storeFetch({method:"GET",cache:"no-store"})
 .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
-.then(function(d){if(!d)throw new Error("bad");if(d.events&&!Array.isArray(d.events))d.events=Object.keys(d.events).sort(function(a,b){return a-b}).map(function(k){return d.events[k]});if(d.memos&&!Array.isArray(d.memos))d.memos=Object.keys(d.memos).sort(function(a,b){return a-b}).map(function(k){return d.memos[k]});if(!Array.isArray(d.events))throw new Error("bad");S=d;ensure();render();setSync("최신 내용이에요 · "+nowTime());if(fromBtn)notice("최신 내용을 불러왔어요.")})
+.then(function(d){if(!d)throw new Error("bad");if(d.events&&!Array.isArray(d.events))d.events=Object.keys(d.events).sort(function(a,b){return a-b}).map(function(k){return d.events[k]});if(d.memos&&!Array.isArray(d.memos))d.memos=Object.keys(d.memos).sort(function(a,b){return a-b}).map(function(k){return d.memos[k]});if(!Array.isArray(d.events))d.events=[];if(!Array.isArray(d.memos))d.memos=[];S=d;ensure();render();setSync("최신 내용이에요 · "+nowTime());if(fromBtn)notice("최신 내용을 불러왔어요.")})
 .catch(function(){ensure();render();setSync("연결이 안 돼 이 기기 내용을 보여줘요",true);if(fromBtn)notice("최신 내용을 불러오지 못했어요.")})}
 function eventItem(e,compact){return '<div class="item" data-hover="'+e.id+'"><input type="checkbox" data-done="'+e.id+'" '+(e.done?"checked":"")+' style="width:26px;height:26px;flex:0 0 auto" aria-label="완료 체크">'
 +'<div class="grow"><div class="'+(e.done?"done-t":"")+'" style="font-weight:800">'+esc(e.title)+'</div>'
