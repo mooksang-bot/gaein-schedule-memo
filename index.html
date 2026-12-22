@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2026-12-22-16">
+<meta name="app-version" content="2026-12-22-17">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -236,6 +236,114 @@ button.gold{background:linear-gradient(180deg,#ffe29a,#ffc94d 60%,#ffb52e)}
 .annual-box{box-shadow:inset 0 2px 0 #fff,inset 0 -6px 12px rgba(0,0,0,.05),0 9px 18px rgba(90,70,40,.16)}
 .gatebox{background:linear-gradient(165deg,rgba(255,255,255,.94),rgba(255,244,230,.9));box-shadow:0 24px 55px rgba(46,80,40,.35),inset 0 2px 0 #fff}
 @media(max-width:720px){body::before,body::after{letter-spacing:14px;font-size:17px}.card{border-radius:24px}}
+
+/* 2.5D 픽사 스타일: 아이콘·버튼·창 전체 (반 2D 반 3D, 젤리 입체, 블링블링) */
+:root{
+  --px-shadow:0 22px 44px rgba(63,84,46,.30),0 8px 0 rgba(255,255,255,.45),inset 0 3px 0 rgba(255,255,255,.98),inset 0 -14px 26px rgba(255,205,220,.35),inset 0 0 0 2px rgba(255,255,255,.55);
+  --px-shadow-sm:0 10px 20px rgba(90,70,40,.22),inset 0 3px 4px rgba(255,255,255,.85),inset 0 -6px 0 rgba(0,0,0,.10);
+  --px-gloss:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 42%,rgba(255,255,255,0) 60%);
+}
+/* 떠 있는 카드 창들 */
+.card,.modal,.gatebox,#hovercard,.search-card,.todaymemo,.today-schedule,#cal-card{
+  border-radius:34px;border:3px solid rgba(255,255,255,.96);
+  background-image:var(--px-gloss),linear-gradient(165deg,rgba(255,255,255,.92),rgba(255,248,236,.80) 55%,rgba(255,238,246,.78));
+  box-shadow:var(--px-shadow);
+  backdrop-filter:blur(8px) saturate(1.3);
+}
+.today-schedule{background-image:var(--px-gloss),linear-gradient(180deg,rgba(170,224,255,.92),rgba(220,245,255,.86))}
+.todaymemo{background-image:var(--px-gloss),linear-gradient(165deg,rgba(255,253,248,.94),rgba(255,238,246,.86))}
+.modal{border-radius:36px}
+.modalbg{background:radial-gradient(ellipse at 50% 35%,rgba(255,214,232,.35),rgba(30,20,60,.58) 70%);backdrop-filter:blur(4px) saturate(1.2)}
+#hovercard{border:3px solid rgba(255,255,255,.96);box-shadow:0 24px 48px rgba(60,45,90,.38),inset 0 3px 0 #fff,inset 0 -10px 20px rgba(255,209,220,.35)}
+.gatebox{border-radius:38px}
+/* 왼쪽 아이콘 메뉴: 젤리 입체 아이콘 */
+.iconmenu{
+  border-radius:36px;border:3px solid rgba(255,255,255,.96);
+  background-image:var(--px-gloss),linear-gradient(180deg,rgba(255,255,244,.90),rgba(236,255,240,.76));
+  box-shadow:var(--px-shadow);backdrop-filter:blur(9px) saturate(1.3);
+}
+.iconmenu .ic{
+  width:62px;height:62px;border-radius:21px;position:relative;overflow:hidden;
+  box-shadow:inset 0 4px 6px rgba(255,255,255,.85),inset 0 -9px 0 rgba(0,0,0,.14),inset 3px 0 6px rgba(255,255,255,.35),0 12px 22px rgba(0,0,0,.28);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+}
+.iconmenu .ic::before{content:"";position:absolute;left:7px;right:7px;top:5px;height:44%;border-radius:14px 14px 20px 20px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.05));pointer-events:none}
+.iconmenu .ic svg{width:37px;height:37px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28));position:relative;z-index:1}
+.iconmenu button:hover .ic,.iconmenu button.on .ic{transform:translateY(-5px) scale(1.09) rotate(-2deg);box-shadow:inset 0 4px 6px rgba(255,255,255,.9),inset 0 -9px 0 rgba(0,0,0,.14),0 18px 28px rgba(0,0,0,.32),0 0 24px rgba(255,215,120,.9)}
+.iconmenu button:active .ic{transform:translateY(1px) scale(.96)}
+.iconmenu .lb{text-shadow:0 1px 0 #fff}
+.iconmenu button.on .lb{background:linear-gradient(180deg,#ffffff,#fff3f7);box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 2px 0 #fff}
+.ic-home{background:linear-gradient(160deg,#ffc2d1,#ff9eb5 55%,#ff8f6b)}
+.ic-cal{background:linear-gradient(160deg,#8fe8bb,#43c98a 55%,#1f9d63)}
+.ic-memo{background:linear-gradient(160deg,#a5dcff,#5bb8f5 55%,#2f7fd6)}
+.ic-sched{background:linear-gradient(160deg,#ffd9bd,#ffc09a 55%,#ff8f6b)}
+.ic-theme{background:linear-gradient(160deg,#e0ccff,#c3a6f5 55%,#9668e0)}
+.ic-set{background:linear-gradient(160deg,#ffeeb0,#ffd95e 55%,#ffab2e)}
+.iconmenu .newbtn{
+  background-image:var(--px-gloss),linear-gradient(180deg,#ffc2d1,#ff8fab 58%,#ff5f8f);
+  box-shadow:inset 0 3px 5px rgba(255,255,255,.85),inset 0 -6px 0 rgba(190,40,90,.38),0 14px 26px rgba(255,105,150,.5);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+}
+.iconmenu .newbtn:hover{transform:translateY(-3px) scale(1.04);box-shadow:inset 0 3px 5px rgba(255,255,255,.9),inset 0 -6px 0 rgba(190,40,90,.38),0 18px 30px rgba(255,105,150,.6),0 0 22px rgba(255,182,213,.9)}
+/* 모든 버튼: 볼록 젤리 */
+button{
+  border-radius:16px;position:relative;
+  background-image:var(--px-gloss),linear-gradient(180deg,#f3efff,#e4dcff);
+  box-shadow:var(--px-shadow-sm);
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s,filter .18s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.05) saturate(1.1);box-shadow:0 14px 24px rgba(90,70,40,.26),inset 0 3px 4px rgba(255,255,255,.9),inset 0 -6px 0 rgba(0,0,0,.10),0 0 16px rgba(255,215,120,.55)}
+button:active{transform:translateY(2px) scale(.98);box-shadow:0 4px 10px rgba(90,70,40,.22),inset 0 2px 3px rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.12)}
+button.primary{background-image:var(--px-gloss),linear-gradient(180deg,#ffc2d1,#ff7d9f 58%,#f74f85)}
+button.gold{background-image:var(--px-gloss),linear-gradient(180deg,#ffeeb0,#ffc94d 58%,#ffa41f)}
+button.danger{background-image:var(--px-gloss),linear-gradient(180deg,#ffe3e3,#fecaca 60%,#fca5a5)}
+button.on{background-image:var(--px-gloss),linear-gradient(180deg,#b79cff,var(--theme-accent) 60%,#5b21b6);color:#fff}
+.calhead button{border-radius:50%}
+#prev-m{background-image:var(--px-gloss),linear-gradient(180deg,#8fe8bb,#43c98a 60%,#1f9d63)}
+#next-m{background-image:var(--px-gloss),linear-gradient(180deg,#ffd9bd,#ffb37e 60%,#ff8f4d)}
+#today-plus{background-image:var(--px-gloss),linear-gradient(180deg,#ffc2d1,#ff8fab 60%,#ff5f8f);box-shadow:inset 0 3px 5px rgba(255,255,255,.85),inset 0 -6px 0 rgba(190,40,90,.38),0 12px 22px rgba(255,105,150,.5)}
+#btn-add-today{background-image:var(--px-gloss),linear-gradient(180deg,#ffffff,#e3f2ff);box-shadow:var(--px-shadow-sm)}
+.provgrid button.read{background-image:var(--px-gloss),linear-gradient(180deg,#d9fbe7,#a7f3c9 65%,#6ee7a8)}
+/* 입력창 */
+input,textarea,select{
+  border-radius:18px;border:2.5px solid rgba(255,255,255,.95);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,250,240,.92));
+  box-shadow:inset 0 3px 8px rgba(120,90,50,.14),inset 0 -2px 0 #fff,0 4px 10px rgba(90,70,40,.10);
+}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(255,182,213,.85);outline-offset:1px}
+/* 달력 칸·요일 */
+.dow{border-radius:16px;box-shadow:inset 0 3px 4px rgba(255,255,255,.9),inset 0 -6px 0 rgba(0,0,0,.08),0 7px 14px rgba(90,70,40,.18);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.day{
+  border-radius:20px;border:2.5px solid rgba(255,255,255,.96);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.98),inset 0 -8px 14px rgba(0,0,0,.06),0 8px 16px rgba(90,70,40,.16);
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;
+}
+.day:hover{transform:translateY(-4px) scale(1.03);box-shadow:inset 0 3px 0 #fff,0 16px 26px rgba(90,70,40,.26),0 0 20px rgba(255,215,120,.8)}
+.day.today{outline:3.5px solid #ff8fab;box-shadow:inset 0 3px 0 #fff,0 12px 22px rgba(255,105,150,.35),0 0 20px rgba(255,143,171,.75)}
+.day-count{background-image:var(--px-gloss),linear-gradient(180deg,#c4a8ff,var(--theme-accent) 60%,#5b21b6);box-shadow:inset 0 2px 3px rgba(255,255,255,.8),inset 0 -4px 0 rgba(0,0,0,.18),0 6px 12px rgba(124,58,237,.4)}
+#month-label{background-image:var(--px-gloss),linear-gradient(180deg,#fffdf2,#fff0d2);box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 rgba(217,160,91,.35),0 10px 20px rgba(180,120,40,.28)}
+/* 목록 항목·연간 박스·테마 박스·미리보기 */
+.item,.annual-box,.annual-empty,.preview-item,.theme{
+  border-radius:22px;border:2.5px solid rgba(255,255,255,.96);
+  background-image:var(--px-gloss),linear-gradient(165deg,rgba(255,255,255,.95),rgba(255,248,240,.88));
+  box-shadow:inset 0 3px 0 #fff,inset 0 -8px 16px rgba(255,209,220,.25),0 12px 24px rgba(90,70,40,.18);
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;
+}
+.item:hover,.annual-box:hover,.preview-item:hover,.theme:hover{transform:translateY(-3px);box-shadow:inset 0 3px 0 #fff,0 18px 30px rgba(90,70,40,.26),0 0 18px rgba(255,215,120,.6)}
+.annual-box{border-radius:26px}
+.annual-box-count{text-shadow:0 3px 0 rgba(255,255,255,.9),0 6px 14px rgba(124,58,237,.3)}
+.annual-month{background-image:var(--px-gloss),linear-gradient(90deg,var(--theme-soft),rgba(255,255,255,.75));border-radius:18px;box-shadow:inset 0 2px 0 #fff,0 8px 16px rgba(90,70,40,.14)}
+.theme img{border-radius:16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 8px 16px rgba(0,0,0,.2)}
+.chip{background-image:var(--px-gloss),linear-gradient(180deg,#ffffff,var(--theme-soft));border-radius:99px;box-shadow:inset 0 2px 0 #fff,0 4px 8px rgba(90,70,40,.14)}
+.vbadge{background-image:var(--px-gloss),linear-gradient(180deg,#4ade80,#16a34a 65%,#15803d);box-shadow:inset 0 3px 4px rgba(255,255,255,.8),inset 0 -4px 0 rgba(0,0,0,.18),0 8px 16px rgba(22,163,74,.5)}
+button.on::after{background-image:var(--px-gloss),linear-gradient(180deg,#4ade80,#16a34a 65%,#15803d)}
+#notice{background-image:var(--px-gloss),linear-gradient(180deg,#4a4470,#312e4a 65%,#211e38);box-shadow:0 16px 32px rgba(30,20,60,.45),inset 0 2px 0 rgba(255,255,255,.5)}
+header{box-shadow:0 14px 32px rgba(46,125,50,.28),inset 0 3px 0 rgba(255,255,255,.98)}
+.signboard{border-radius:22px}
+h2{text-shadow:0 2px 0 rgba(255,255,255,.85),0 5px 12px rgba(46,125,50,.22)}
+@media(max-width:720px){.card,.modal,.gatebox{border-radius:28px}.iconmenu .ic{width:54px;height:54px;border-radius:18px}.day{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){.iconmenu .ic,button,.day,.item,.annual-box{transition:none}}
+
 </style>
 </head>
 <body>
