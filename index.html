@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="2026-12-22-8">
+<meta name="app-version" content="2026-12-22-9">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -58,7 +58,9 @@ main{max-width:1500px;margin:auto;padding:14px}
 .annual-item.sel{border-color:#16a34a;background:#f0fdf4;box-shadow:0 0 0 2px #bbf7d0}
 .annual-when{flex:0 0 205px;font-weight:800;color:#6d28d9;line-height:1.35}
 .annual-title{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}
-@media(max-width:720px){.annual-item{flex-wrap:wrap}.annual-when{flex-basis:150px}.annual-title{flex-basis:calc(100% - 165px)}}
+.annual-actions{display:flex;gap:8px;flex:0 0 auto}
+@media(max-width:720px){.annual-item{flex-direction:column;align-items:stretch;padding:12px}.annual-when{flex:none;width:100%;padding-right:42px}.annual-title{flex:none;width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.45}.annual-actions{width:100%;margin-top:4px}.annual-actions button{flex:1}}
+body.phone-mode .annual-item{flex-direction:column;align-items:stretch;padding:12px}body.phone-mode .annual-when{flex:none;width:100%;padding-right:42px}body.phone-mode .annual-title{flex:none;width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.45}body.phone-mode .annual-actions{width:100%;margin-top:4px}body.phone-mode .annual-actions button{flex:1}
 [hidden]{display:none!important}.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
 .gatebox{width:min(440px,100%);background:#fff;border-radius:26px;padding:22px;border:3px solid #fde68a;box-shadow:0 20px 50px rgba(124,58,237,.2);text-align:center}
 .gatebox input{text-align:center;font-size:28px;letter-spacing:8px;margin:14px 0}
@@ -213,7 +215,7 @@ function eventItem(e,compact){return '<div class="item" data-hover="'+e.id+'"><i
 +'<div class="grow"><div class="'+(e.done?"done-t":"")+'" style="font-weight:800">'+esc(e.title)+'</div>'
 +'<div class="small">'+fmtDate(e.date)+(e.start?" · "+e.start+(e.end?"~"+e.end:""):"")+(e.done?" · 완료":"")+'</div>'
 +(e.memo&&!compact?'<div class="small">'+esc(e.memo)+'</div>':"")+'</div>'
-+'<button data-edit="'+e.id+'">수정</button><button class="danger" data-del="'+e.id+'">삭제</button></div>'}
++'<div class="annual-actions"><button data-edit="'+e.id+'">수정</button><button class="danger" data-del="'+e.id+'">삭제</button></div></div>'}
 function memoItem(m){return '<div class="item"><input type="checkbox" data-mdone="'+m.id+'" '+(m.done?"checked":"")+' style="width:26px;height:26px;flex:0 0 auto">'
 +'<div class="grow '+(m.done?"done-t":"")+'">'+esc(m.text)+'</div><button data-medit="'+m.id+'">수정</button><button class="danger" data-mdel="'+m.id+'">삭제</button></div>'}
 function render(){ensure();var t=theme();
